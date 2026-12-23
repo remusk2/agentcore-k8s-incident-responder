@@ -1,0 +1,36 @@
+# Everything the diagnostic server needs, and nothing that can write. No access to secrets or configmaps.
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: incident-responder
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: incident-responder-readonly
+  namespace: incident-responder
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: incident-responder-readonly
+rules:
+  - apiGroups: [""]
+    resources: [pods, pods/log, events]
+    verbs: [get, list]
+  - apiGroups: [apps]
+    resources: [deployments, replicasets]
+    verbs: [get, list]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: incident-responder-readonly
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: incident-responder-readonly
+subjects:
+  - kind: ServiceAccount
+    name: incident-responder-readonly
+    namespace: incident-responder

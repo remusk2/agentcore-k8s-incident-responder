@@ -1,0 +1,4 @@
+bedrock-agentcore>=1.30,<2
+strands-agents>=1.70,<2
+mcp>=2.3,<3
+kubernetes>=37,<38
